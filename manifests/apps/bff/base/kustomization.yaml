@@ -22,4 +22,4 @@ configMapGenerator:
       - ALTINN2_BASE_URL=set-by-env
       - LOGOUT_REDIRECT_URI=set-by-env
       - MASKINPORTEN_ISSUER=set-by-env
-      - MASKINPORTEN_SCOPE=set-by-env
+      - MASKINPORTEN_SCOPE=altinn:register/partylookup.admin

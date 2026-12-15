@@ -68,18 +68,21 @@ spec:
             - name: MASKINPORTEN_JWK
               valueFrom:
                 secretKeyRef:
-                  name: bff-secrets
+                  name: bff-maskinporten
                   key: maskinportenJwk
+                  optional: true
             - name: MASKINPORTEN_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  name: bff-secrets
+                  name: bff-maskinporten
                   key: maskinportenClientId
+                  optional: true
             - name: REGISTER_SUBSCRIPTION_KEY
               valueFrom:
                 secretKeyRef:
-                  name: bff-secrets
+                  name: bff-maskinporten
                   key: registerSubscriptionKey
+                  optional: true
             - name: PORT
               value: "80"
             - name: NODE_ENV
@@ -151,6 +154,23 @@ spec:
     - secretKey: personUrnEncryptionKey
       remoteRef:
         key: PersonUrnEncryptionKey
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: bff-maskinporten
+  labels:
+    app.kubernetes.io/name: bff
+    app.kubernetes.io/part-of: arbeidsflate
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: arbeidsflate-secret-store
+  target:
+    name: bff-maskinporten
+    creationPolicy: Owner
+  data:
     - secretKey: maskinportenJwk
       remoteRef:
         key: maskinportenJwk
