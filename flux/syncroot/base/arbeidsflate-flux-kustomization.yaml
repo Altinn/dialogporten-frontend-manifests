@@ -1,5 +1,31 @@
-# Applies everything except the frontend Deployment. It is only Ready once the bff
-# Deployment has rolled out, which arbeidsflate-frontend waits for.
+# Applies the bff database migration Job and waits for it to complete. force
+# replaces the Job when its image tag changes, because a Job's pod template is
+# immutable.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: arbeidsflate-migration
+  namespace: product-arbeidsflate
+spec:
+  interval: 10m
+  timeout: 30m
+  wait: true
+  force: true
+  path: ./environments/at23/migration
+  prune: true
+  sourceRef:
+    kind: OCIRepository
+    name: arbeidsflate-manifests
+  targetNamespace: product-arbeidsflate
+---
+# Applies everything except the migration Job and the frontend Deployment, only
+# after arbeidsflate-migration has applied the same artifact revision and is Ready,
+# so a new bff never starts before its migrations have run. It is only Ready once
+# the bff Deployment has rolled out, which arbeidsflate-frontend waits for.
+#
+# The migration Job uses the bff ServiceAccount, the bff-bff-dis-pgsql ConfigMap
+# and the arbeidsflate-secrets Secret, which this Kustomization creates. On a new
+# cluster, patch dependsOn out in the environment's overlay for the first rollout.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -7,6 +33,8 @@ metadata:
   namespace: product-arbeidsflate
 spec:
   interval: 10m
+  dependsOn:
+    - name: arbeidsflate-migration
   path: ./environments/at23
   prune: true
   sourceRef:

@@ -15,7 +15,7 @@ render_kustomize() {
   exit 1
 }
 
-# flux/syncroot/base pins spec.path of both Flux Kustomizations to one
+# flux/syncroot/base pins spec.path of every Flux Kustomization to one
 # environment, so every overlay must patch them. An overlay that forgets
 # would publish a syncroot that deploys the base environment's manifests
 # instead of its own. Assert on the rendered paths, per Kustomization:
@@ -41,7 +41,7 @@ for dir in ./manifests/environments/*/; do
   fi
 
   rendered=$(render_kustomize "./flux/syncroot/${env}")
-  for pair in "arbeidsflate-apps=./environments/${env}" "arbeidsflate-frontend=./environments/${env}/frontend"; do
+  for pair in "arbeidsflate-migration=./environments/${env}/migration" "arbeidsflate-apps=./environments/${env}" "arbeidsflate-frontend=./environments/${env}/frontend"; do
     name="${pair%%=*}"
     expected="${pair#*=}"
     selected=$(printf '%s\n' "$rendered" | rendered_path "$name")

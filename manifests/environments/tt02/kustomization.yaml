@@ -4,7 +4,6 @@ namespace: product-arbeidsflate
 resources:
   - ../../common/base
   - apps
-  - jobs
   - ../../databases/bff/overlays/tt02
 patches:
   - path: secretstore-vault-url.yaml
