@@ -110,7 +110,7 @@ spec:
   refreshInterval: 1h
   secretStoreRef:
     kind: SecretStore
-    name: arbeidsflate-azure-kv
+    name: arbeidsflate-secret-store
   target:
     name: bff-secrets
     creationPolicy: Owner
