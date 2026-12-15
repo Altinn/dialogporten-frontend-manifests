@@ -5,7 +5,6 @@ resources:
   - ../../common/base
   - apps
   - jobs
-  - apim
   - ../../databases/bff/overlays/yt01
 patches:
   - path: secretstore-vault-url.yaml

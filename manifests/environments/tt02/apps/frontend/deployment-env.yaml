@@ -5,4 +5,4 @@ metadata:
   labels:
     app.kubernetes.io/instance: tt02
 data:
-  DIALOGPORTEN_STREAM_URL: https://altinn-tt02-api.azure-api.net/dialogporten/graphql/stream
+  DIALOGPORTEN_STREAM_URL: https://platform.tt02.altinn.no/dialogporten/graphql/stream
