@@ -3,4 +3,5 @@ kind: Cache
 metadata:
   name: bff
 spec:
-  size: medium
+  size: large
+  persistence: true
