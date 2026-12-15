@@ -23,9 +23,9 @@ spec:
 # so a new bff never starts before its migrations have run. It is only Ready once
 # the bff Deployment has rolled out, which arbeidsflate-frontend waits for.
 #
-# The migration Job uses the bff ServiceAccount, the bff-bff-dis-pgsql ConfigMap
-# and the arbeidsflate-secrets Secret, which this Kustomization creates. On a new
-# cluster, patch dependsOn out in the environment's overlay for the first rollout.
+# The migration Job uses the bff ServiceAccount and the bff-bff-dis-pgsql
+# ConfigMap, which this Kustomization creates. On a new cluster, patch dependsOn
+# out in the environment's overlay for the first rollout.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
