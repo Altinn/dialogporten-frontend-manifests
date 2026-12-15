@@ -11,13 +11,17 @@ spec:
   backoffLimit: 1
   # No ttlSecondsAfterFinished: Flux recreates a deleted Job on its next reconcile,
   # which runs the migration again. A new image tag replaces the Job, because
-  # arbeidsflate-migration sets force.
-  activeDeadlineSeconds: 86400
+  # arbeidsflate-migration sets force. To retry a failed Job with the same tag,
+  # delete it: kubectl delete job bff-migration-job -n product-arbeidsflate.
+  # Ends with arbeidsflate-migration's 30m timeout, so a hung or Pending
+  # migration does not hold back the bff any longer than that.
+  activeDeadlineSeconds: 1800
   template:
     metadata:
       labels:
         app.kubernetes.io/name: bff-migration-job
         app.kubernetes.io/part-of: arbeidsflate
+        azure.workload.identity/use: "true"
     spec:
       restartPolicy: Never
       serviceAccountName: bff
@@ -26,6 +30,28 @@ spec:
           image: ghcr.io/altinn/dialogporten-frontend-node-bff:set-by-ci
           command: ["pnpm", "--filter", "bff", "run", "start"]
           env:
+            - name: DB_USE_AAD_AUTH
+              value: "true"
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: bff-bff-dis-pgsql
+                  key: host
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: bff-bff-dis-pgsql
+                  key: port
+            - name: DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: bff-bff-dis-pgsql
+                  key: dbname
+            - name: DB_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: bff-bff-dis-pgsql
+                  key: user
             - name: MIGRATION_RUN
               value: "true"
             - name: NODE_ENV
