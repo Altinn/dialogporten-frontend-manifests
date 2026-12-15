@@ -2,6 +2,9 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - resources.yaml
+  - cache.yaml
+patches:
+  - path: deployment-cache.yaml
 # Generated so the name carries a hash of the data: a change in an environment's
 # values then rolls the Deployment, which envFrom alone does not.
 configMapGenerator:

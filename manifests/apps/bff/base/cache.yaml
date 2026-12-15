@@ -1,0 +1,11 @@
+apiVersion: cache.dis.altinn.cloud/v1alpha1
+kind: Cache
+metadata:
+  name: bff
+  labels:
+    app.kubernetes.io/name: bff
+    app.kubernetes.io/part-of: arbeidsflate
+spec:
+  size: small
+  # Sessions live here, so writes must fail rather than evict a signed-in user.
+  evictionPolicy: noeviction

@@ -8,3 +8,4 @@ patches:
   - path: deployment-resources.yaml
   - path: hpa-min.yaml
   - path: ingress-hostname.yaml
+  - path: cache-size.yaml
