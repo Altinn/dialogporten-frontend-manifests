@@ -65,6 +65,21 @@ spec:
                 secretKeyRef:
                   name: bff-secrets
                   key: personUrnEncryptionKey
+            - name: MASKINPORTEN_JWK
+              valueFrom:
+                secretKeyRef:
+                  name: bff-secrets
+                  key: maskinportenJwk
+            - name: MASKINPORTEN_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: bff-secrets
+                  key: maskinportenClientId
+            - name: REGISTER_SUBSCRIPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bff-secrets
+                  key: registerSubscriptionKey
             - name: PORT
               value: "80"
             - name: NODE_ENV
@@ -136,6 +151,15 @@ spec:
     - secretKey: personUrnEncryptionKey
       remoteRef:
         key: PersonUrnEncryptionKey
+    - secretKey: maskinportenJwk
+      remoteRef:
+        key: maskinportenJwk
+    - secretKey: maskinportenClientId
+      remoteRef:
+        key: maskinportenClientId
+    - secretKey: registerSubscriptionKey
+      remoteRef:
+        key: registerSubscriptionKey
 ---
 apiVersion: v1
 kind: Service

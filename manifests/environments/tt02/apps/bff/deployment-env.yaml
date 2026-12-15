@@ -26,3 +26,5 @@ data:
   PLATFORM_BASEURL: https://platform.tt02.altinn.no
   AUTH_CONTEXT_COOKIE_DOMAIN: .tt02.altinn.no
   ALTINN2_BASE_URL: https://tt02.altinn.no
+  MASKINPORTEN_ISSUER: https://test.maskinporten.no/
+  MASKINPORTEN_SCOPE: altinn:register/partylookup.admin
