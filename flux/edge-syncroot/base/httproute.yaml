@@ -10,10 +10,11 @@ spec:
   hostnames:
     - af.placeholder.invalid
   parentRefs:
-    # Platform-owned listener for the af hostname, from the edge tenant's listeners input.
+    # Platform-owned listener for the af hostname (envoy-listener-sets.yaml in dis/core),
+    # named after the hostname. Placeholder: set per environment in the overlay.
     - group: gateway.networking.k8s.io
       kind: ListenerSet
-      name: arbeidsflate-af
+      name: af-placeholder-invalid
       namespace: envoy-gateway-system
       sectionName: https
   rules:
