@@ -1,0 +1,10 @@
+apiVersion: vault.dis.altinn.cloud/v1alpha1
+kind: Vault
+metadata:
+  name: arbeidsflate
+  labels:
+    app.kubernetes.io/part-of: arbeidsflate
+spec:
+  identityRef:
+    name: arbeidsflate-secrets
+  externalSecrets: true

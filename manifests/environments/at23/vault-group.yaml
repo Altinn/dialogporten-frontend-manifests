@@ -1,0 +1,6 @@
+apiVersion: vault.dis.altinn.cloud/v1alpha1
+kind: Vault
+metadata:
+  name: arbeidsflate
+spec:
+  groupObjectId: 92781220-2c34-4ef3-b7e6-1dacfb59ab5d
