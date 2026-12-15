@@ -12,6 +12,7 @@ configMapGenerator:
         app.kubernetes.io/part-of: arbeidsflate
     literals:
       - HOSTNAME=set-by-env
+      - ENVIRONMENT=set-by-env
       - OIDC_URL=set-by-env
       - OIDC_PLATFORM_URL=set-by-env
       - DIALOGPORTEN_URL=set-by-env
