@@ -13,6 +13,7 @@ spec:
     kind: OCIRepository
     name: arbeidsflate-manifests
   targetNamespace: product-arbeidsflate
+  timeout: 15m
   healthChecks:
     - apiVersion: apps/v1
       kind: Deployment
