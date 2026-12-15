@@ -28,44 +28,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Validate syncroot structure
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          render_kustomize() {
-            local path="$1"
-            if command -v kustomize >/dev/null 2>&1; then
-              kustomize build "$path"
-              return
-            fi
-            if command -v kubectl >/dev/null 2>&1; then
-              kubectl kustomize "$path"
-              return
-            fi
-            echo "::error::Neither 'kustomize' nor 'kubectl' found in runner PATH."
-            exit 1
-          }
-
-          # flux/syncroot/base pins spec.path to one environment, so every overlay
-          # must patch it. An overlay that forgets would publish a syncroot that
-          # deploys the base environment's manifests instead of its own. Assert on
-          # the rendered path: a patch aimed at the wrong resource name parses fine
-          # but never applies, leaving the base's hardcoded spec.path in place.
-          for dir in ./manifests/environments/*/; do
-            env=$(basename "$dir")
-            overlay="./flux/syncroot/${env}/kustomization.yaml"
-
-            if [ ! -f "$overlay" ]; then
-              echo "::error::Missing ${overlay}"
-              exit 1
-            fi
-
-            selected=$(render_kustomize "./flux/syncroot/${env}" | sed -n 's/^[[:space:]]*path:[[:space:]]*//p')
-            if [ "$selected" != "./environments/${env}" ]; then
-              echo "::error::./flux/syncroot/${env}/ selects '${selected:-<none>}' but must select ./environments/${env}"
-              exit 1
-            fi
-          done
+        run: ./.github/scripts/validate-syncroot-paths.sh
 
       - name: Build and push syncroot artifact
         uses: Altinn/altinn-platform/actions/flux/build-push-image@470eaf98af2ab545e7e840055a538d73e40c3c80 # main
@@ -92,10 +55,12 @@ jobs:
 
           for dir in ./manifests/environments/*/; do
             env=$(basename "$dir")
-            if [ ! -f "./manifests/environments/${env}/kustomization.yaml" ]; then
-              echo "Error: Missing ./manifests/environments/${env}/kustomization.yaml"
-              exit 1
-            fi
+            for file in "./manifests/environments/${env}/kustomization.yaml" "./manifests/environments/${env}/frontend/kustomization.yaml"; do
+              if [ ! -f "$file" ]; then
+                echo "Error: Missing ${file}"
+                exit 1
+              fi
+            done
           done
 
           for dir in ./manifests/apps/*/ ./manifests/jobs/*/; do
@@ -132,6 +97,7 @@ jobs:
           for dir in ./manifests/environments/*/; do
             env=$(basename "$dir")
             build_kustomize "./manifests/environments/${env}"
+            build_kustomize "./manifests/environments/${env}/frontend"
             build_kustomize "./flux/syncroot/${env}"
           done
 
