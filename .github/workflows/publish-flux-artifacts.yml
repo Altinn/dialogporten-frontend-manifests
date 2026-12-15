@@ -69,9 +69,10 @@ jobs:
 
   publish-app-manifests:
     name: Publish app manifests artifact
-    # The syncroot defines the Flux Kustomizations that own the app manifests, so
-    # it must be in place first: an app artifact that moves a resource to a
-    # Kustomization the cluster does not have yet makes Flux delete it.
+    # A failed syncroot publish must not let the app artifact go out alone: an app
+    # artifact that moves a resource to a Kustomization the cluster does not have
+    # yet makes Flux delete it. This orders the pushes, not what the cluster
+    # applies, so such a move still needs the syncroot change merged first.
     needs: publish-syncroot
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
