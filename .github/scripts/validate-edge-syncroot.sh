@@ -15,7 +15,7 @@ render_kustomize() {
   exit 1
 }
 
-# flux/edge-syncroot/base uses placeholder hostnames and names, so every overlay must
+# flux/edge-syncroot/base uses placeholder hostnames, so every overlay must
 # replace them. Assert on the rendered output: a patch aimed at the wrong
 # resource name parses fine but never applies.
 for dir in ./flux/edge-syncroot/*/; do
@@ -23,8 +23,8 @@ for dir in ./flux/edge-syncroot/*/; do
   [ "$env" = base ] && continue
 
   rendered=$(render_kustomize "$dir")
-  if grep -qE 'placeholder[.-]invalid' <<<"$rendered"; then
-    echo "::error::${dir} leaves base placeholders unpatched"
+  if grep -q 'placeholder\.invalid' <<<"$rendered"; then
+    echo "::error::${dir} leaves base placeholder hostnames unpatched"
     exit 1
   fi
 done

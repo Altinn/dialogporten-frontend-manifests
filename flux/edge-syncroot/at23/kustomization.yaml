@@ -23,10 +23,7 @@ patches:
     patch: |-
       - op: replace
         path: /spec/hostnames/0
-        value: af.at23.altinn.cloud
-      - op: replace
-        path: /spec/parentRefs/0/name
-        value: af-at23-altinn-cloud
+        value: af.at23.dis.altinn.cloud
       - op: replace
         path: /spec/rules/0/filters/0/urlRewrite/hostname
         value: arbeidsflate.at23.dis-core.altinn.cloud
