@@ -5,4 +5,4 @@ metadata:
   labels:
     app.kubernetes.io/instance: prod
 data:
-  DIALOGPORTEN_STREAM_URL: https://altinn-prod-api.azure-api.net/dialogporten/graphql/stream
+  DIALOGPORTEN_STREAM_URL: https://platform.altinn.no/dialogporten/graphql/stream
