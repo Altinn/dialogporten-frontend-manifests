@@ -2,3 +2,22 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - resources.yaml
+# Generated so the name carries a hash of the data: a change in an environment's
+# values then rolls the Deployment, which envFrom alone does not.
+configMapGenerator:
+  - name: bff-runtime
+    options:
+      labels:
+        app.kubernetes.io/name: bff
+        app.kubernetes.io/part-of: arbeidsflate
+    literals:
+      - HOSTNAME=set-by-env
+      - OIDC_URL=set-by-env
+      - OIDC_PLATFORM_URL=set-by-env
+      - DIALOGPORTEN_URL=set-by-env
+      - ENABLE_GRAPHIQL=set-by-env
+      - ENABLE_INIT_SESSION_ENDPOINT=set-by-env
+      - PLATFORM_BASEURL=set-by-env
+      - AUTH_CONTEXT_COOKIE_DOMAIN=set-by-env
+      - ALTINN2_BASE_URL=set-by-env
+      - LOGOUT_REDIRECT_URI=set-by-env

@@ -4,6 +4,7 @@ namespace: product-arbeidsflate
 resources:
   - ../../../apps/frontend/deployment
 patches:
+  - path: deployment-env.yaml
   - path: deployment-resources.yaml
 images:
   - name: ghcr.io/altinn/dialogporten-frontend-frontend
