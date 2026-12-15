@@ -139,10 +139,29 @@ jobs:
         if: steps.update.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ENVIRONMENT: ${{ github.event.client_payload.environment }}
         run: |
           # The commit above is pushed with GITHUB_TOKEN, which deliberately does
           # NOT emit a push event (GitHub's recursive-run prevention), so the
           # Publish Flux artifacts workflow's `push` trigger never fires for it.
           # Dispatch it explicitly instead — workflow_dispatch is exempt from
           # that rule even when invoked with GITHUB_TOKEN.
-          gh workflow run publish-flux-artifacts.yml --ref main
+          #
+          # Name the environment so the publish run asks that cluster to
+          # reconcile as soon as the artifact is pushed.
+          gh workflow run publish-flux-artifacts.yml --ref main -f environment="$ENVIRONMENT"
+
+  notify-failure:
+    name: Send Slack message on failure
+    needs: [update-tags]
+    if: ${{ failure() && !cancelled() }}
+    uses: ./.github/workflows/workflow-send-ci-cd-status-slack-message.yml
+    with:
+      title: Image tag update failed
+      details: |
+        Environment: ${{ github.event.client_payload.environment || 'unknown' }}
+        Image tag: ${{ github.event.client_payload.image_tag || 'unknown' }}
+        Update image tags and dispatch publishing: ${{ needs.update-tags.result }}
+    secrets:
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+      SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID_FOR_CI_CD_STATUS }}

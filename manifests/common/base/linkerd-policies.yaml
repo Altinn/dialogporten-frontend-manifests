@@ -5,7 +5,7 @@
 # default-deny. Two ways in are authorized:
 #   1. Mesh (mTLS) identity — internal arbeidsflate components (frontend, bff)
 #      and traefik ingress. This is how all real traffic arrives.
-#   2. The kubelet, for liveness/readiness probes (frontend `/`, bff
+#   2. The kubelet, for startup/liveness/readiness probes (frontend `/`, bff
 #      `/api/liveness` + `/api/readiness`), which hit the `http` port directly and are
 #      unmeshed. Scoped to the node subnet — on dis-core clusters the nodes
 #      live in 10.205.0.0/16 (+ fd12:2291:d70a::/48), deliberately NOT the pod

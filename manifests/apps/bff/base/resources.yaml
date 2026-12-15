@@ -91,6 +91,13 @@ spec:
                   fieldPath: metadata.uid
             - name: OTEL_RESOURCE_ATTRIBUTES
               value: "k8s.pod.uid=$(POD_UID)"
+          startupProbe:
+            httpGet:
+              path: /api/liveness
+              port: 80
+            periodSeconds: 10
+            failureThreshold: 30
+            timeoutSeconds: 2
           livenessProbe:
             httpGet:
               path: /api/liveness

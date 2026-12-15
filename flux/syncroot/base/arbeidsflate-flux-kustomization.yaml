@@ -23,6 +23,7 @@ spec:
 # Rolls out the frontend Deployment only after arbeidsflate-apps has applied the same
 # artifact revision and the bff is healthy, so a new frontend never runs against an
 # old bff. If the bff rollout fails, the frontend stays on its previous version.
+# It is only Ready once the frontend Deployment has rolled out.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -38,3 +39,9 @@ spec:
     kind: OCIRepository
     name: arbeidsflate-manifests
   targetNamespace: product-arbeidsflate
+  timeout: 15m
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: frontend
+      namespace: product-arbeidsflate

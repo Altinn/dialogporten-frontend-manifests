@@ -5,4 +5,5 @@ resources:
 patches:
   - path: deployment-env.yaml
   - path: deployment-aad.yaml
+  - path: deployment-resources.yaml
   - path: ingress-hostname.yaml
