@@ -5,4 +5,4 @@ resources:
   - ../../../apps/frontend/deployment
 images:
   - name: ghcr.io/altinn/dialogporten-frontend-frontend
-    newTag: 1.186.0
+    newTag: 1.197.0
