@@ -10,10 +10,11 @@ spec:
   hostnames:
     - af.placeholder.invalid
   parentRefs:
-    # Platform-owned *.<env>.dis.altinn.cloud listener.
+    # Platform-owned listener for the af hostname (envoy-listener-sets.yaml in dis/core),
+    # named after the hostname. Placeholder: set per environment in the overlay.
     - group: gateway.networking.k8s.io
       kind: ListenerSet
-      name: dis
+      name: af-placeholder-invalid
       namespace: envoy-gateway-system
       sectionName: https
   rules:
