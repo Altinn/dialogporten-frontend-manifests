@@ -1,0 +1,14 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: arbeidsflate-dis-upstream-tls
+  namespace: product-arbeidsflate
+spec:
+  targetRefs:
+    - group: gateway.envoyproxy.io
+      kind: Backend
+      name: arbeidsflate-dis-upstream
+  validation:
+    wellKnownCACertificates: System
+    # Placeholder: set per environment in the overlay.
+    hostname: arbeidsflate.placeholder.invalid
