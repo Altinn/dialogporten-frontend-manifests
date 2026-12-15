@@ -8,6 +8,7 @@ on:
 
 env:
   SYNCROOT_ARTIFACT_NAME: arbeidsflate/syncroot
+  EDGE_SYNCROOT_ARTIFACT_NAME: arbeidsflate/edge-syncroot
   APP_ARTIFACT_NAME: arbeidsflate/arbeidsflate-sync
 
 permissions:
@@ -63,6 +64,54 @@ jobs:
           image_name: ${{ env.SYNCROOT_ARTIFACT_NAME }}
           tag: at23
           workdir: ./flux/syncroot
+          azure_subscription_id: ${{ secrets.DIS_SYNCROOT_AZURE_SUBSCRIPTION_ID }}
+          azure_app_id: ${{ secrets.DIS_SYNCROOT_AZURE_CLIENT_ID }}
+          azure_tenant_id: ${{ secrets.DIS_SYNCROOT_AZURE_TENANT_ID }}
+
+  publish-edge-syncroot:
+    name: Publish edge-syncroot artifact
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        tag: [at23]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate edge-syncroot structure
+        run: ./.github/scripts/validate-edge-syncroot.sh
+
+      - name: Set up Flux and log in to ACR
+        uses: Altinn/altinn-platform/actions/flux/setup-flux-acr@b0c9762442f2f97346d8b115c30903df903fc010 # main
+        with:
+          azure_subscription_id: ${{ secrets.DIS_SYNCROOT_AZURE_SUBSCRIPTION_ID }}
+          azure_app_id: ${{ secrets.DIS_SYNCROOT_AZURE_CLIENT_ID }}
+          azure_tenant_id: ${{ secrets.DIS_SYNCROOT_AZURE_TENANT_ID }}
+
+      # Any error, such as a missing tag, counts as a difference.
+      - name: Compare with the published edge-syncroot artifact
+        id: compare
+        shell: bash
+        env:
+          ARTIFACT_URL: oci://altinncr.azurecr.io/${{ env.EDGE_SYNCROOT_ARTIFACT_NAME }}:${{ matrix.tag }}
+        run: |
+          set -euo pipefail
+
+          if flux diff artifact "$ARTIFACT_URL" --path=./flux/edge-syncroot --provider=azure; then
+            echo "::notice::./flux/edge-syncroot matches ${ARTIFACT_URL}, so it is not published again."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and push edge-syncroot artifact
+        if: steps.compare.outputs.changed == 'true'
+        uses: Altinn/altinn-platform/actions/flux/build-push-image@523f141da4f116fdd7331585396d83a5d7ade7ea # main
+        with:
+          image_name: ${{ env.EDGE_SYNCROOT_ARTIFACT_NAME }}
+          tag: ${{ matrix.tag }}
+          workdir: ./flux/edge-syncroot
           azure_subscription_id: ${{ secrets.DIS_SYNCROOT_AZURE_SUBSCRIPTION_ID }}
           azure_app_id: ${{ secrets.DIS_SYNCROOT_AZURE_CLIENT_ID }}
           azure_tenant_id: ${{ secrets.DIS_SYNCROOT_AZURE_TENANT_ID }}

@@ -1,0 +1,49 @@
+# Forwards the whole af hostname to the cluster, whose own HTTPRoutes split /api
+# (bff) from / (frontend).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: arbeidsflate
+  namespace: product-arbeidsflate
+spec:
+  # Placeholders: the public hostname and the rewrite hostnames are set per environment in the overlay.
+  hostnames:
+    - af.placeholder.invalid
+  parentRefs:
+    # Platform-owned listener for the af hostname, from the edge tenant's listeners input.
+    - group: gateway.networking.k8s.io
+      kind: ListenerSet
+      name: arbeidsflate-af
+      namespace: envoy-gateway-system
+      sectionName: https
+  rules:
+    - name: default
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            hostname: arbeidsflate.placeholder.invalid
+      timeouts:
+        request: 60s       # Envoy Gateway defaults to 15s
+      backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: arbeidsflate-dis-upstream
+    - name: graphql-stream
+      matches:
+        - path:
+            type: PathPrefix
+            value: /api/graphql/stream
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            hostname: arbeidsflate.placeholder.invalid
+      timeouts:
+        request: 0s        # 0s = disabled; SSE runs indefinitely
+      backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: arbeidsflate-dis-upstream

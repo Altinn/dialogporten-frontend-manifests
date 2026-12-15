@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+patches:
+  - target:
+      kind: Backend
+      name: arbeidsflate-dis-upstream
+    patch: |-
+      - op: replace
+        path: /spec/endpoints/0/fqdn/hostname
+        value: arbeidsflate.at23.dis-core.altinn.cloud
+  - target:
+      kind: BackendTLSPolicy
+      name: arbeidsflate-dis-upstream-tls
+    patch: |-
+      - op: replace
+        path: /spec/validation/hostname
+        value: arbeidsflate.at23.dis-core.altinn.cloud
+  - target:
+      kind: HTTPRoute
+      name: arbeidsflate
+    patch: |-
+      - op: replace
+        path: /spec/hostnames/0
+        value: af.at23.altinn.cloud
+      - op: replace
+        path: /spec/rules/0/filters/0/urlRewrite/hostname
+        value: arbeidsflate.at23.dis-core.altinn.cloud
+      - op: replace
+        path: /spec/rules/1/filters/0/urlRewrite/hostname
+        value: arbeidsflate.at23.dis-core.altinn.cloud

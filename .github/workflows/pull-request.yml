@@ -50,10 +50,13 @@ jobs:
       - name: Validate syncroot overlays select their own environment
         run: ./.github/scripts/validate-syncroot-paths.sh
 
+      - name: Validate edge-syncroot overlays replace the placeholders
+        run: ./.github/scripts/validate-edge-syncroot.sh
+
   kustomize-diff:
     uses: dis-way/actions/.github/workflows/kustomize-diff.yml@fb99a38f8177b38ff22ed45377418c4c84c7075d # main
     with:
-      build-paths: "manifests/environments/*,manifests/environments/*/frontend,flux/syncroot/*"
+      build-paths: "manifests/environments/*,manifests/environments/*/frontend,flux/syncroot/*,flux/edge-syncroot/*"
     permissions:
       contents: read
       pull-requests: write
