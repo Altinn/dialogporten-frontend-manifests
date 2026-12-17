@@ -30,11 +30,6 @@ spec:
             - configMapRef:
                 name: bff-runtime
           env:
-            - name: DB_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: bff-secrets
-                  key: databaseConnectionString
             - name: REDIS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -127,9 +122,6 @@ spec:
     name: bff-secrets
     creationPolicy: Owner
   data:
-    - secretKey: databaseConnectionString
-      remoteRef:
-        key: databaseConnectionString
     - secretKey: redisConnectionString
       remoteRef:
         key: redisConnectionString
