@@ -7,5 +7,6 @@ metadata:
     app.kubernetes.io/part-of: arbeidsflate
 spec:
   size: small
-  # Sessions live here, so writes must fail rather than evict a signed-in user.
-  evictionPolicy: noeviction
+  # Sessions refresh on every request, so a full cache under noeviction would fail every signed-in request.
+  # Every key the bff writes has a TTL, so volatile-lru evicts the least recently used one instead.
+  evictionPolicy: volatile-lru
