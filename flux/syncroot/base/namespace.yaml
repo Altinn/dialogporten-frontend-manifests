@@ -1,0 +1,11 @@
+# Meshes every pod in the namespace. The DIS Cache's Valkey pods can only be
+# meshed this way, because the upstream operator sets no pod annotations.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: product-arbeidsflate
+  annotations:
+    linkerd.io/inject: enabled
+    # The namespace is created by the AKS Flux extension; removing this file
+    # must not delete it.
+    kustomize.toolkit.fluxcd.io/prune: disabled
