@@ -21,3 +21,5 @@ configMapGenerator:
       - AUTH_CONTEXT_COOKIE_DOMAIN=set-by-env
       - ALTINN2_BASE_URL=set-by-env
       - LOGOUT_REDIRECT_URI=set-by-env
+      - MASKINPORTEN_ISSUER=set-by-env
+      - MASKINPORTEN_SCOPE=altinn:register/partylookup.admin

@@ -26,3 +26,4 @@ data:
   PLATFORM_BASEURL: https://platform.at23.altinn.cloud
   AUTH_CONTEXT_COOKIE_DOMAIN: .at23.altinn.cloud
   ALTINN2_BASE_URL: https://at23.altinn.cloud
+  MASKINPORTEN_ISSUER: https://test.maskinporten.no/

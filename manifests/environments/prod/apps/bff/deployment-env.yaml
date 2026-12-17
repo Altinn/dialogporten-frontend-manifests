@@ -26,3 +26,4 @@ data:
   PLATFORM_BASEURL: https://platform.altinn.no
   AUTH_CONTEXT_COOKIE_DOMAIN: .altinn.no
   ALTINN2_BASE_URL: https://altinn.no
+  MASKINPORTEN_ISSUER: https://maskinporten.no/
