@@ -6,3 +6,4 @@ patches:
   - path: deployment-env.yaml
   - path: deployment-aad.yaml
   - path: ingress-hostname.yaml
+  - path: deployment-cache.yaml
