@@ -83,10 +83,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          # The frontend tag lives in its own kustomization, applied by the
-          # arbeidsflate-frontend Flux Kustomization after the bff has rolled out.
-          # Both files must get the tag, or only one of the apps is updated.
+          # The migration Job and the frontend have their own kustomizations,
+          # applied by the arbeidsflate-migration and arbeidsflate-frontend Flux
+          # Kustomizations before and after the bff. Every file must get the tag,
+          # or the migration and the apps run different versions.
           FILES=(
+            "manifests/environments/${ENVIRONMENT}/migration/kustomization.yaml"
             "manifests/environments/${ENVIRONMENT}/kustomization.yaml"
             "manifests/environments/${ENVIRONMENT}/frontend/kustomization.yaml"
           )

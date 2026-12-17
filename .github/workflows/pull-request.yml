@@ -27,7 +27,7 @@ jobs:
 
           for dir in ./manifests/environments/*/; do
             env=$(basename "$dir")
-            for file in "./manifests/environments/${env}/kustomization.yaml" "./manifests/environments/${env}/frontend/kustomization.yaml"; do
+            for file in "./manifests/environments/${env}/kustomization.yaml" "./manifests/environments/${env}/frontend/kustomization.yaml" "./manifests/environments/${env}/migration/kustomization.yaml"; do
               if [ ! -f "$file" ]; then
                 echo "Error: Missing ${file}"
                 exit 1
@@ -56,7 +56,7 @@ jobs:
   kustomize-diff:
     uses: dis-way/actions/.github/workflows/kustomize-diff.yml@fb99a38f8177b38ff22ed45377418c4c84c7075d # main
     with:
-      build-paths: "manifests/environments/*,manifests/environments/*/frontend,flux/syncroot/*,flux/edge-syncroot/*"
+      build-paths: "manifests/environments/*,manifests/environments/*/frontend,manifests/environments/*/migration,flux/syncroot/*,flux/edge-syncroot/*"
     permissions:
       contents: read
       pull-requests: write

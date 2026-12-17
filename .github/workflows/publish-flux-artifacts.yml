@@ -136,7 +136,7 @@ jobs:
 
           for dir in ./manifests/environments/*/; do
             env=$(basename "$dir")
-            for file in "./manifests/environments/${env}/kustomization.yaml" "./manifests/environments/${env}/frontend/kustomization.yaml"; do
+            for file in "./manifests/environments/${env}/kustomization.yaml" "./manifests/environments/${env}/frontend/kustomization.yaml" "./manifests/environments/${env}/migration/kustomization.yaml"; do
               if [ ! -f "$file" ]; then
                 echo "Error: Missing ${file}"
                 exit 1
@@ -179,6 +179,7 @@ jobs:
             env=$(basename "$dir")
             build_kustomize "./manifests/environments/${env}"
             build_kustomize "./manifests/environments/${env}/frontend"
+            build_kustomize "./manifests/environments/${env}/migration"
             build_kustomize "./flux/syncroot/${env}"
           done
 
