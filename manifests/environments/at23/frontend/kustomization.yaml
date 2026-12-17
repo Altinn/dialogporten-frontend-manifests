@@ -5,6 +5,7 @@ resources:
   - ../../../apps/frontend/deployment
 patches:
   - path: deployment-env.yaml
+  - path: deployment-resources.yaml
 images:
   - name: ghcr.io/altinn/dialogporten-frontend-frontend
     newTag: 1.197.0-cedc69d

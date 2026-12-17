@@ -1,0 +1,66 @@
+# Sends the results of at23 rollouts to Altinn/dialogporten-frontend as
+# repository_dispatch events (RFC 0019). The platform creates
+# flux-dispatch-github-token and renews its token. Setting suspend: true on the
+# Alerts stops the events, not the rollout.
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Provider
+metadata:
+  name: arbeidsflate-github
+  namespace: product-arbeidsflate
+spec:
+  type: githubdispatch
+  address: https://github.com/Altinn/dialogporten-frontend
+  secretRef:
+    name: flux-dispatch-github-token
+---
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Alert
+metadata:
+  name: arbeidsflate-reconciliation
+  namespace: product-arbeidsflate
+spec:
+  suspend: false
+  providerRef:
+    name: arbeidsflate-github
+  # Successful rollouts only. Every event sent starts a workflow run, and the
+  # workflow ignores progress events. arbeidsflate-errors sends the failures.
+  eventSeverity: info
+  # The frontend rolls out last, after the migration and the bff, so its
+  # health check is the end of a release.
+  eventSources:
+    - kind: Kustomization
+      name: arbeidsflate-frontend
+  inclusionList:
+    - "^Health check passed in "
+  eventMetadata:
+    schema_version: "1"
+    product: arbeidsflate
+    environment: at23
+    cluster: dis-core-at23-aks
+    repository: Altinn/dialogporten-frontend
+---
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Alert
+metadata:
+  name: arbeidsflate-errors
+  namespace: product-arbeidsflate
+spec:
+  suspend: false
+  providerRef:
+    name: arbeidsflate-github
+  eventSeverity: error
+  eventSources:
+    - kind: Kustomization
+      name: arbeidsflate-migration
+    - kind: Kustomization
+      name: arbeidsflate-apps
+    - kind: Kustomization
+      name: arbeidsflate-frontend
+    - kind: OCIRepository
+      name: arbeidsflate-manifests
+  eventMetadata:
+    schema_version: "1"
+    product: arbeidsflate
+    environment: at23
+    cluster: dis-core-at23-aks
+    repository: Altinn/dialogporten-frontend
