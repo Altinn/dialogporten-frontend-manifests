@@ -9,4 +9,4 @@ patches:
   - path: secretstore-vault-url.yaml
 images:
   - name: ghcr.io/altinn/dialogporten-frontend-node-bff
-    newTag: 1.197.0
+    newTag: 1.198.0
