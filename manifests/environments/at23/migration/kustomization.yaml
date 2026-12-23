@@ -7,4 +7,4 @@ patches:
   - path: env.yaml
 images:
   - name: ghcr.io/altinn/dialogporten-frontend-node-bff
-    newTag: 1.198.0-50cf68b
+    newTag: 1.198.1-3bda229
