@@ -2,6 +2,11 @@ name: Publish Flux artifacts
 
 on:
   workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment whose image tags changed (at23, tt02, yt01 or prod). If the environment has a Receiver, its cluster is asked to fetch the new app artifact right after publishing.
+        required: false
+        type: string
   push:
     branches:
       - main
@@ -136,7 +141,7 @@ jobs:
 
           for dir in ./manifests/environments/*/; do
             env=$(basename "$dir")
-            for file in "./manifests/environments/${env}/kustomization.yaml" "./manifests/environments/${env}/frontend/kustomization.yaml"; do
+            for file in "./manifests/environments/${env}/kustomization.yaml" "./manifests/environments/${env}/frontend/kustomization.yaml" "./manifests/environments/${env}/migration/kustomization.yaml"; do
               if [ ! -f "$file" ]; then
                 echo "Error: Missing ${file}"
                 exit 1
@@ -179,6 +184,7 @@ jobs:
             env=$(basename "$dir")
             build_kustomize "./manifests/environments/${env}"
             build_kustomize "./manifests/environments/${env}/frontend"
+            build_kustomize "./manifests/environments/${env}/migration"
             build_kustomize "./flux/syncroot/${env}"
           done
 
@@ -191,3 +197,34 @@ jobs:
           azure_subscription_id: ${{ secrets.DIS_SYNCROOT_AZURE_SUBSCRIPTION_ID }}
           azure_app_id: ${{ secrets.DIS_SYNCROOT_AZURE_CLIENT_ID }}
           azure_tenant_id: ${{ secrets.DIS_SYNCROOT_AZURE_TENANT_ID }}
+
+      # Flux polls the app artifact every 10 minutes. When the run names the
+      # environment whose image tags changed, ask that cluster to fetch the new
+      # artifact now (RFC 0017). Best effort: the next poll still picks it up
+      # if this fails. List only environments whose flux/syncroot/<env>
+      # overlay has the Receiver.
+      - name: Trigger Flux reconcile
+        if: contains(fromJSON('["at23"]'), inputs.environment)
+        continue-on-error: true
+        uses: Altinn/altinn-platform/actions/flux/trigger-reconcile@6546996786e8c5eca80aefe45edd601c66784539 # main
+        with:
+          environment: ${{ inputs.environment }}
+          receiver_name: arbeidsflate-manifests
+          receiver_namespace: product-arbeidsflate
+
+  notify-failure:
+    name: Send Slack message on failure
+    needs: [publish-syncroot, publish-edge-syncroot, publish-app-manifests]
+    if: ${{ failure() && !cancelled() }}
+    uses: ./.github/workflows/workflow-send-ci-cd-status-slack-message.yml
+    with:
+      title: Flux artifact publishing failed
+      details: |
+        Ref: ${{ github.ref_name }}
+        Commit: ${{ github.sha }}
+        Publish syncroot artifact: ${{ needs.publish-syncroot.result }}
+        Publish edge-syncroot artifact: ${{ needs.publish-edge-syncroot.result }}
+        Publish app manifests artifact: ${{ needs.publish-app-manifests.result }}
+    secrets:
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+      SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID_FOR_CI_CD_STATUS }}

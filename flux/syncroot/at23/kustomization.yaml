@@ -2,6 +2,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../base
+  - arbeidsflate-receiver.yaml
+  - arbeidsflate-flux-results.yaml
 patches:
   - target:
       kind: Kustomization
@@ -25,3 +27,14 @@ patches:
         namespace: product-arbeidsflate
       spec:
         path: ./environments/at23/frontend
+  - target:
+      kind: Kustomization
+      name: arbeidsflate-migration
+    patch: |-
+      apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: arbeidsflate-migration
+        namespace: product-arbeidsflate
+      spec:
+        path: ./environments/at23/migration

@@ -34,6 +34,13 @@ spec:
               value: production
             - name: APPLICATION_INSIGHTS_DISABLE_DEPENDENCY_TRACKING
               value: "true"
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+            timeoutSeconds: 2
           livenessProbe:
             httpGet:
               path: /
