@@ -10,4 +10,4 @@ patches:
   - path: vault-group.yaml
 images:
   - name: ghcr.io/altinn/dialogporten-frontend-node-bff
-    newTag: 1.198.1-3bda229
+    newTag: 1.198.1-d2fc1f3

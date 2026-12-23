@@ -8,4 +8,4 @@ patches:
   - path: deployment-resources.yaml
 images:
   - name: ghcr.io/altinn/dialogporten-frontend-frontend
-    newTag: 1.198.1-3bda229
+    newTag: 1.198.1-d2fc1f3
