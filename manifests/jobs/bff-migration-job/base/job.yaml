@@ -29,6 +29,10 @@ spec:
         - name: bff-migration-job
           image: ghcr.io/altinn/dialogporten-frontend-node-bff:set-by-ci
           command: ["pnpm", "--filter", "bff", "run", "start"]
+          resources:
+            requests:
+              cpu: "0.5"
+              memory: 1Gi
           env:
             - name: DB_USE_AAD_AUTH
               value: "true"
