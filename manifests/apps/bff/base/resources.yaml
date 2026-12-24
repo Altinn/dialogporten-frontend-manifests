@@ -25,7 +25,7 @@ spec:
           image: ghcr.io/altinn/dialogporten-frontend-node-bff:set-by-ci
           ports:
             - name: http
-              containerPort: 80
+              containerPort: 8080
           envFrom:
             - configMapRef:
                 name: bff-runtime
@@ -66,7 +66,7 @@ spec:
                   name: bff-secrets
                   key: personUrnEncryptionKey
             - name: PORT
-              value: "80"
+              value: "8080"
             - name: NODE_ENV
               value: production
             - name: LOGGER_FORMAT
@@ -89,20 +89,20 @@ spec:
           startupProbe:
             httpGet:
               path: /api/liveness
-              port: 80
+              port: http
             periodSeconds: 10
             failureThreshold: 30
             timeoutSeconds: 2
           livenessProbe:
             httpGet:
               path: /api/liveness
-              port: 80
+              port: http
             initialDelaySeconds: 10
             periodSeconds: 30
           readinessProbe:
             httpGet:
               path: /api/readiness
-              port: 80
+              port: http
             initialDelaySeconds: 5
             periodSeconds: 10
 ---
@@ -157,7 +157,7 @@ spec:
   ports:
     - name: http
       port: 80
-      targetPort: 80
+      targetPort: http
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute

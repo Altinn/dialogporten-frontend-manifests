@@ -1,5 +1,5 @@
 # Linkerd inbound authorization for arbeidsflate pods (the container port named
-# `http`: 8080 on frontend, 80 on bff).
+# `http`, 8080 on both frontend and bff).
 #
 # The cluster runs `defaultInboundPolicy: deny`, so this Server's port is
 # default-deny. Two ways in are authorized:
