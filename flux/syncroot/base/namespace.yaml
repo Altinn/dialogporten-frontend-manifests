@@ -1,11 +1,11 @@
-# Meshes every pod in the namespace. The DIS Cache's Valkey pods can only be
-# meshed this way, because the upstream operator sets no pod annotations.
+# Kept without linkerd.io/inject so that Flux removes the annotation it applied
+# earlier: the syncroot does not prune, so deleting this file would leave the
+# annotation on the namespace. Each workload's pod template opts into the mesh.
 apiVersion: v1
 kind: Namespace
 metadata:
   name: product-arbeidsflate
   annotations:
-    linkerd.io/inject: enabled
     # The namespace is created by the AKS Flux extension; removing this file
     # must not delete it.
     kustomize.toolkit.fluxcd.io/prune: disabled
