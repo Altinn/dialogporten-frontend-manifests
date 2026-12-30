@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bff
+spec:
+  template:
+    spec:
+      containers:
+        - name: bff
+          env:
+            - name: REDIS_CLUSTER_HOST
+              value: valkey-bff.product-arbeidsflate.svc.cluster.local
+            - name: REDIS_CLUSTER_PORT
+              value: "6379"
+            - name: REDIS_CLUSTER_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: bff-cache-auth
+                  key: username
+            - name: REDIS_CLUSTER_PASSWORD_FILE
+              value: /var/run/secrets/cache/password
+          volumeMounts:
+            - name: cache-auth
+              mountPath: /var/run/secrets/cache
+              readOnly: true
+      volumes:
+        - name: cache-auth
+          secret:
+            secretName: bff-cache-auth
+            items:
+              - key: password
+                path: password
